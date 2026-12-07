@@ -1,0 +1,2 @@
+radius (m),total mass (kg),density (kg / m^3),Lame parameter lambda (kg / (ms^2)),average pressure velocity (m / s),Lame parameter mu (kg / (ms^2)),average shear velocity (m / s)
+6.371e6,5.97303096887325e24,5514.2105132290235,3.538993803612404e11,10772.320714880008,1.4299278171322684e11,5092.316478246838

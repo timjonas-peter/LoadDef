@@ -172,7 +172,7 @@ end
 import ..write_LoadDef_file as mod
 
 function run()
-        array = mod.calculate_LoadDef_array(1.0);
+        array = mod.calculate_LoadDef_array(0.5);
         mod.write_LoadDef_array("toy_model.txt", array);
         println("Model file written to toy_model.txt");
 end

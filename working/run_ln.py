@@ -64,13 +64,15 @@ from LOADGF.LN import compute_love_numbers
 #     Format: radius(km), vp(km/s), vs(km/s), density(g/cc)
 #     If the file delimiter is not whitespace, then specify in
 #         call to function. 
-planet_model = ("../input/Planet_Models/PREM.txt")
+planet_model = ("../input/Planet_Models/toy_model/toy_model.txt")
 #planet_model = ("../input/Planet_Models/Homogeneous_Vp05.92_Vs03.42_Rho03.00.txt")
- 
+period_hours = 60
+G = 6.6743e-11
+nstps = 20000
 # Extension for the output filename (Default is '.txt')
-file_ext      = ("PREM.txt")
+file_ext      = ("toy_model_T%gh.txt" % period_hours)
 #file_ext      = ("Homogeneous_Vp05.92_Vs03.42_Rho03.00.txt")
-
+startn, stopn = 0, 100
 # ------------------ END USER INPUTS ----------------------- #
 
 # --------------------- SETUP MPI -------------------------- #
@@ -103,7 +105,7 @@ if (rank == 0):
 # Make sure all jobs have finished before continuing
 comm.Barrier()
 
-
+kwargs = dict(startn = startn, stopn = stopn, G = G, period_hours = period_hours, file_out = file_ext, nstps = nstps)
 # Compute the Love numbers (Load and Potential)
 if (rank == 0):
     # Compute Love Numbers
@@ -111,11 +113,11 @@ if (rank == 0):
         ln_hpot,ln_nlpot,ln_nkpot,ln_hstr,ln_nlstr,ln_nkstr,ln_hshr,ln_nlshr,ln_nkshr,\
         ln_planet_radius,ln_planet_mass,ln_sint,ln_Yload,ln_Ypot,ln_Ystr,ln_Yshr,\
         ln_lmda_surface,ln_mu_surface = \
-        compute_love_numbers.main(planet_model,rank,comm,size,file_out=file_ext)
+        compute_love_numbers.main(planet_model,rank,comm,size, **kwargs)
 # For Worker Ranks, Run the Code But Don't Return Any Variables
 else: 
     # Workers Compute Love Numbers
-    compute_love_numbers.main(planet_model,rank,comm,size,file_out=file_ext)
+    compute_love_numbers.main(planet_model,rank,comm,size, **kwargs)
     # Workers Will Know Nothing About the Data Used to Compute the GFs
     ln_n = ln_h = ln_nl = ln_nk = ln_h_inf = ln_l_inf = ln_k_inf = ln_h_inf_p = ln_l_inf_p = ln_k_inf_p = None
     ln_planet_radius = ln_planet_mass = ln_Yload = ln_Ypot = ln_Ystr = ln_Yshr = None
